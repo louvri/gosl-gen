@@ -331,10 +331,10 @@ func next(statement builder.Builder,param builder.QueryParams,key string, tracks
                                             key,
                                         ),
                                         Operator: "=",
-                                        Value: fmt.Sprintf("%s.`%s`",
+                                        Value: builder.Expr(fmt.Sprintf("%s.`%s`",
                                             inner.Alias("{{- $packageName}}"),
                                             key,
-                                        ),
+                                        )),
                                     },
                                 ),
                             )
@@ -373,13 +373,6 @@ func normalize(data any) any {
         for _,item := range param.Orderby {
             if !strings.Contains(item.Column,"`") && !strings.Contains(item.Column, "'$.") {
                 item.Column = builder.ResolveColumnName(item.Column)
-            }
-            if db.TypeFor(item.Column) == "string" && len(item.Fields) > 0 {
-            reformat := make([]string,0)
-            for _,val := range item.Fields {
-                    reformat = append(reformat,fmt.Sprintf(`'%s'`,val))
-            }
-            item.Fields = reformat
             }
             orderby = append(orderby,item)
         }
